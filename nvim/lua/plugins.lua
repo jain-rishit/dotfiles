@@ -28,11 +28,18 @@ require('oil').setup({
 vim.keymap.set('n', '-', '<cmd>Oil<CR>', { desc = 'Open parent directory' })
 
 -- Treesitter
-require('nvim-treesitter').install({
-  'bash', 'make',
-  'javascript', 'rust', 'go', 'c', 'cpp',
-  'python', 'java', 'kotlin', 'fortran',
-})
+local missing = vim.tbl_filter(function(tool)
+  return vim.fn.executable(tool) == 0
+end, { 'tree-sitter', 'curl', 'tar' })
+if #missing == 0 then
+  require('nvim-treesitter').install({
+    'bash', 'make',
+    'javascript', 'rust', 'go', 'c', 'cpp',
+    'python', 'java', 'kotlin', 'fortran',
+  })
+else
+  vim.notify('Parser installation needs ' .. table.concat(missing, ', '), vim.log.levels.WARN)
+end
 vim.api.nvim_create_autocmd('FileType', {
   callback = function(event)
     -- Keep regular syntax highlighting for filetypes without a parser.
@@ -67,6 +74,9 @@ vim.keymap.set('n', '<leader>sm', function()
 end, { desc = '[S]earch [M]an pages' })
 
 -- Gitsigns
+if vim.fn.executable('git') == 0 then
+  return
+end
 local gitsigns = require('gitsigns')
 gitsigns.setup({
   on_attach = function(bufnr)

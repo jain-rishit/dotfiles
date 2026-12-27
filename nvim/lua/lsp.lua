@@ -1,18 +1,14 @@
-vim.lsp.enable({
-  'clangd', -- C and C++
-  'ts_ls', -- JavaScript and JSX
-  'rust_analyzer',
-  'gopls',
-  'jdtls',
-  'kotlin_lsp',
-  'fortls',
-  -- Lua
-  'lua_ls',
-  'stylua',
-  -- Python
-  'ruff',
-  'ty',
-})
+-- Start only installed servers. The Python configs also check project environments.
+for _, name in ipairs({
+  'clangd', 'ts_ls', 'rust_analyzer', 'gopls', 'jdtls', 'kotlin_lsp',
+  'fortls', 'lua_ls', 'stylua', 'ruff', 'ty',
+}) do
+  local cmd = vim.lsp.config[name].cmd
+  local exe = type(cmd) == 'table' and cmd[1] or name
+  if vim.fn.executable(exe) == 1 or name == 'ruff' or name == 'ty' then
+    vim.lsp.enable(name)
+  end
+end
 
 -- Enable auto-completion when an LSP server attaches to the buffer
 vim.api.nvim_create_autocmd('LspAttach', {
